@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EAJSTI Manuscript Format Compliance Checker</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Source+Serif+4:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --g:#0d2b1e;--gl:#1a3d2a;--gold:#c9a84c;
+  --pb:#e6f5ec;--pt:#1a5c38;--pr:#52b07a;
+  --fb:#fdecea;--ft:#922230;--fr:#d96060;
+  --wb:#fef8e7;--wt:#7a5800;--wr:#e8b94a;
+  --ib:#edf2f8;--it:#3d5473;--ir:#7a9bbf;
+  --bd:#ddd8ce;--mu:#6b6558;--bg:#f4f1eb;--card:#fff;
+  --sf:'Source Serif 4',Georgia,serif;
+  --dp:'Playfair Display',Georgia,serif;
+}
+body{font-family:var(--sf);background:var(--bg);color:#1a1714;min-height:100vh;}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.2}}
+.fade{animation:up .4s ease both;}
+
+/* Header */
+.hdr{background:var(--g);border-bottom:3px solid var(--gold);position:sticky;top:0;z-index:50;box-shadow:0 2px 14px rgba(0,0,0,.28);}
+.hdr-in{max-width:920px;margin:0 auto;padding:1rem 1.5rem;display:flex;align-items:center;gap:1rem;}
+.logo{width:50px;height:50px;border-radius:50%;border:2px solid var(--gold);display:flex;align-items:center;justify-content:center;font-family:var(--dp);font-weight:700;font-size:22px;color:var(--gold);flex-shrink:0;}
+.hdr-sup{color:var(--gold);font-size:10px;letter-spacing:.22em;text-transform:uppercase;font-family:Georgia,serif;opacity:.9;margin-bottom:3px;}
+.hdr-h1{color:#fff;font-family:var(--dp);font-size:19px;font-weight:700;}
+.nav{border-top:1px solid rgba(201,168,76,.2);background:rgba(0,0,0,.18);}
+.nav-in{max-width:920px;margin:0 auto;padding:0 1.5rem;display:flex;gap:1.5rem;}
+.nav-in span{color:rgba(255,255,255,.45);font-size:12px;padding:7px 0;font-family:Georgia,serif;}
+
+/* Main */
+.main{max-width:920px;margin:0 auto;padding:2rem 1.5rem;}
+
+/* Offline badge */
+.offline-badge{display:inline-flex;align-items:center;gap:8px;background:#edf8f2;border:1.5px solid var(--pr);border-radius:30px;padding:5px 14px 5px 10px;font-size:12.5px;color:var(--pt);font-family:Georgia,serif;font-weight:600;margin-bottom:1.25rem;}
+.offline-dot{width:8px;height:8px;border-radius:50%;background:var(--pr);}
+
+/* Section */
+.sec-title{font-family:var(--dp);color:var(--g);font-size:22px;font-weight:700;margin-bottom:8px;}
+.sec-desc{color:var(--mu);font-size:14.5px;line-height:1.75;margin-bottom:1.75rem;}
+
+/* Upload */
+.upz{border:2px dashed #a8bea4;border-radius:16px;padding:2.75rem 2rem;text-align:center;background:var(--card);cursor:pointer;transition:border-color .2s,background .2s;margin-bottom:1.5rem;}
+.upz:hover,.upz.drag{border-color:var(--gold);background:#fdfcf5;}
+.up-ico{width:64px;height:64px;border-radius:50%;background:rgba(13,43,30,.07);display:flex;align-items:center;justify-content:center;margin:0 auto 1.1rem;}
+.up-tit{font-family:var(--dp);color:var(--g);font-size:18px;font-weight:700;margin-bottom:6px;}
+.up-sub{color:var(--mu);font-size:13.5px;margin-bottom:1.25rem;}
+.btn-pri{display:inline-block;background:var(--g);color:var(--gold);padding:10px 30px;border-radius:8px;font-family:var(--dp);font-size:14px;font-weight:600;letter-spacing:.04em;cursor:pointer;border:none;transition:background .2s;}
+.btn-pri:hover{background:var(--gl);}
+
+/* Requirements panel */
+.req-pan{background:var(--card);border-radius:14px;border:1px solid var(--bd);overflow:hidden;margin-bottom:1.5rem;}
+.req-hdr{background:var(--g);padding:.9rem 1.25rem;display:flex;align-items:center;gap:10px;}
+.req-dot{width:8px;height:8px;border-radius:50%;background:var(--gold);}
+.req-htx{color:#fff;font-family:var(--dp);font-weight:600;font-size:14px;}
+.req-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));}
+.req-it{padding:.85rem 1.1rem;display:flex;align-items:flex-start;gap:9px;border-bottom:1px solid var(--bd);border-right:1px solid var(--bd);}
+.req-it:nth-child(even){border-right:none;}
+.req-it:nth-last-child(-n+2){border-bottom:none;}
+.req-n{width:22px;height:22px;border-radius:50%;background:rgba(13,43,30,.08);border:1px solid rgba(13,43,30,.2);display:flex;align-items:center;justify-content:center;flex-shrink:0;color:var(--g);font-size:11px;font-weight:700;margin-top:1px;font-family:Georgia,serif;}
+.req-la{font-size:12.5px;font-weight:600;color:#1a1714;margin-bottom:2px;font-family:Georgia,serif;}
+.req-de{font-size:11.5px;color:var(--mu);line-height:1.5;}
+
+/* Loading */
+#vl{display:none;text-align:center;padding:4rem 2rem;background:var(--card);border-radius:16px;border:1px solid var(--bd);}
+.spin{width:62px;height:62px;border-radius:50%;border:3px solid rgba(13,43,30,.1);border-top:3px solid var(--g);margin:0 auto 1.5rem;animation:spin 1s linear infinite;}
+.lt{font-family:var(--dp);color:var(--g);font-size:21px;font-weight:700;margin-bottom:8px;}
+.ls{color:var(--mu);font-size:14px;margin-bottom:1.5rem;line-height:1.7;}
+.fbg{display:inline-flex;align-items:center;gap:8px;background:rgba(13,43,30,.07);border-radius:8px;padding:7px 15px;font-size:13px;color:var(--g);border:1px solid rgba(13,43,30,.15);font-family:Georgia,serif;}
+.prog-wrap{width:240px;height:8px;background:rgba(13,43,30,.1);border-radius:4px;margin:1.25rem auto 0;overflow:hidden;}
+.prog-fill{height:100%;background:var(--g);border-radius:4px;transition:width .4s ease;width:0%;}
+
+/* Error */
+#ve{display:none;background:var(--fb);border-radius:14px;padding:2.75rem;text-align:center;border:1px solid var(--fr);}
+.ei{width:56px;height:56px;border-radius:50%;background:#f9d8d8;display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;}
+.et{color:var(--ft);font-family:var(--dp);font-size:20px;font-weight:700;margin-bottom:8px;}
+.em{color:var(--ft);font-size:14px;line-height:1.7;margin-bottom:1.5rem;}
+.btn-d{background:var(--ft);color:#fff;border:none;border-radius:8px;padding:10px 28px;cursor:pointer;font-family:var(--dp);font-size:14px;font-weight:600;}
+.btn-d:hover{background:#7a1b28;}
+
+/* Report */
+#vr{display:none;}
+.sb{background:var(--g);border-radius:16px;padding:1.5rem 2rem;margin-bottom:1.25rem;display:flex;align-items:center;gap:1.75rem;flex-wrap:wrap;}
+.srw{position:relative;flex-shrink:0;}
+.sc2{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;}
+.snum{color:#fff;font-size:24px;font-weight:700;font-family:var(--dp);line-height:1;}
+.sdenom{color:rgba(255,255,255,.4);font-size:10px;margin-top:2px;}
+.slbl{color:var(--gold);font-size:10px;letter-spacing:.18em;text-transform:uppercase;font-family:Georgia,serif;margin-bottom:5px;}
+.sfn{color:#fff;font-family:var(--dp);font-weight:700;font-size:17px;margin-bottom:6px;word-break:break-all;}
+.ssum{color:rgba(255,255,255,.8);font-size:13.5px;line-height:1.7;font-family:Georgia,serif;}
+.pw{background:rgba(255,255,255,.15);border-radius:4px;height:6px;margin-top:10px;overflow:hidden;}
+.pf{height:100%;border-radius:4px;transition:width .8s ease;}
+.strow{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:1.25rem;}
+.stcard{border-radius:10px;padding:.9rem;text-align:center;border:1px solid;}
+.stnum{font-size:26px;font-weight:700;font-family:var(--dp);line-height:1;}
+.stlbl{font-size:10.5px;font-weight:600;margin-top:4px;letter-spacing:.05em;text-transform:uppercase;}
+
+/* Filter bar */
+.fbar{display:flex;align-items:center;gap:8px;margin-bottom:1rem;flex-wrap:wrap;}
+.flbl{font-size:12.5px;color:var(--mu);font-family:Georgia,serif;margin-right:3px;}
+.fbt{padding:6px 14px;border-radius:7px;border:1.5px solid var(--bd);background:var(--card);color:var(--mu);cursor:pointer;font-size:12.5px;font-family:var(--sf);transition:all .15s;}
+.fbt:hover,.fbt.on{background:var(--g);color:var(--gold);border-color:var(--g);font-weight:600;}
+.rbt{margin-left:auto;padding:6px 14px;border-radius:7px;border:1.5px solid var(--bd);background:var(--card);color:var(--mu);cursor:pointer;font-size:12.5px;font-family:var(--sf);display:flex;align-items:center;gap:6px;transition:background .15s;}
+.rbt:hover{background:#ede9e0;}
+
+/* Check cards */
+#cl{display:flex;flex-direction:column;gap:10px;}
+.cc{background:var(--card);border-radius:12px;border:.5px solid var(--bd);overflow:hidden;animation:up .3s ease both;}
+.cc:nth-child(1){animation-delay:.04s}.cc:nth-child(2){animation-delay:.08s}.cc:nth-child(3){animation-delay:.12s}
+.cc:nth-child(4){animation-delay:.16s}.cc:nth-child(5){animation-delay:.20s}.cc:nth-child(6){animation-delay:.24s}
+.cc:nth-child(7){animation-delay:.28s}.cc:nth-child(8){animation-delay:.32s}.cc:nth-child(9){animation-delay:.36s}
+.cc:nth-child(10){animation-delay:.40s}.cc:nth-child(11){animation-delay:.44s}.cc:nth-child(12){animation-delay:.48s}
+.ch{padding:.95rem 1.2rem;display:flex;align-items:center;gap:12px;cursor:pointer;transition:background .15s;}
+.ch:hover{background:rgba(13,43,30,.025);}
+.sdot{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0;font-family:Georgia,serif;border:1.5px solid;}
+.cm{flex:1;min-width:0;}
+.ctr{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:3px;}
+.ctit{font-family:var(--dp);font-weight:700;font-size:15px;color:#1a1714;}
+.cbg{font-size:10px;font-weight:700;padding:2px 9px;border-radius:20px;letter-spacing:.08em;text-transform:uppercase;font-family:Georgia,serif;border:1px solid;}
+.cfi{font-size:12.5px;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.car{color:var(--mu);font-size:13px;flex-shrink:0;transition:transform .2s;}
+.car.op{transform:rotate(180deg);}
+.cbd{display:none;border-top:1px solid var(--bd);padding:1rem 1.2rem 1rem 4rem;}
+.cbd.op{display:block;}
+.dll{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;font-family:Georgia,serif;}
+.dtx{margin:5px 0 0;font-size:13.5px;line-height:1.75;}
+.abx{margin-top:10px;border-radius:8px;padding:.75rem 1rem;border:1px solid;background:#fff;}
+.abl{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;font-family:Georgia,serif;display:block;margin-bottom:4px;}
+.atx{font-size:13.5px;line-height:1.75;}
+.pn{font-size:13px;font-style:italic;color:var(--pt);}
+.sec-pills{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;}
+.spill{font-size:11.5px;padding:2px 10px;border-radius:20px;font-family:Georgia,serif;font-weight:600;}
+.spill-y{background:var(--pb);color:var(--pt);border:1px solid var(--pr);}
+.spill-n{background:var(--fb);color:var(--ft);border:1px solid var(--fr);}
+
+/* Footer note */
+.fn{margin-top:1.5rem;padding:1rem 1.25rem;background:rgba(13,43,30,.05);border:1px solid rgba(13,43,30,.12);border-radius:10px;font-size:13px;color:var(--mu);line-height:1.75;}
+.fn a{color:var(--g);font-weight:600;}
+.emp{text-align:center;padding:2.5rem;color:var(--mu);font-family:Georgia,serif;font-size:14px;font-style:italic;}
+
+/* Page footer */
+.pfoot{border-top:3px solid var(--gold);background:var(--g);margin-top:2.5rem;}
+.pfoot-in{max-width:920px;margin:0 auto;padding:1rem 1.5rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;}
+.pfoot span{color:rgba(255,255,255,.4);font-size:12px;font-family:Georgia,serif;}
+.pfoot a{color:var(--gold);font-size:12px;font-family:Georgia,serif;text-decoration:none;}
+
+@media(max-width:600px){
+  .strow{grid-template-columns:repeat(2,1fr);}
+  .sb{flex-direction:column;text-align:center;}
+  .req-grid{grid-template-columns:1fr;}
+  .req-it{border-right:none!important;}
+}
+</style>
+</head>
+<body>
+
+<!-- ═══ HEADER ═══ -->
+<header class="hdr">
+  <div class="hdr-in">
+    <div class="logo">E</div>
+    <div>
+      <div class="hdr-sup">East African Journal of Science, Technology and Innovation</div>
+      <h1 class="hdr-h1">Manuscript Format Compliance Checker</h1>
+    </div>
+    <div style="margin-left:auto;text-align:right;flex-shrink:0;">
+      <div style="color:rgba(255,255,255,.4);font-size:10px;font-family:Georgia,serif;margin-bottom:3px;">Submission Tool</div>
+      <a href="https://eajsti.org" target="_blank" style="color:var(--gold);font-size:12px;text-decoration:none;font-family:Georgia,serif;">eajsti.org ↗</a>
+    </div>
+  </div>
+  <div class="nav">
+    <div class="nav-in">
+      <span>.</span>
+      <span>.</span>
+      <span>.</span>
+      <span>.</span>
+    </div>
+  </div>
+</header>
+
+<!-- ═══ MAIN ═══ -->
+<main class="main">
+
+  <!-- ─── IDLE VIEW ─── -->
+  <div id="vi" class="fade">
+    <div class="offline-badge">
+      <div class="offline-dot"></div>
+      Friendly &nbsp;·&nbsp; Works offline &nbsp;·&nbsp; Instant analysis
+    </div>
+
+    <h2 class="sec-title">Check Your Manuscript Before Submission</h2>
+    <p class="sec-desc">Upload your manuscript (.docx, .doc, or .rtf) for an instant 12-point compliance report against all EAJSTI format requirements — no login required.</p>
+
+    <div class="upz" id="dz" role="button" tabindex="0">
+      <div class="up-ico">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#0d2b1e" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/>
+          <polyline points="14 2 14 8 20 8"/>
+          <line x1="12" y1="18" x2="12" y2="12"/>
+          <polyline points="9 15 12 12 15 15"/>
+        </svg>
+      </div>
+      <p class="up-tit">Drop your manuscript here</p>
+      <p class="up-sub">or click to browse &nbsp;·&nbsp; .docx &nbsp;·&nbsp; .doc &nbsp;·&nbsp; .rtf</p>
+      <button class="btn-pri" onclick="event.stopPropagation(); document.getElementById('fi').click()">Select File</button>
+      <input id="fi" type="file" accept=".docx,.doc,.rtf" style="display:none;">
+    </div>
+
+    <div class="req-pan">
+      <div class="req-hdr">
+        <div class="req-dot"></div>
+        <span class="req-htx">12 Requirements Checked — All Processed Locally in Your Browser</span>
+      </div>
+      <div class="req-grid" id="rg"></div>
+    </div>
+  </div>
+
+  <!-- ─── LOADING VIEW ─── -->
+  <div id="vl">
+    <div class="spin"></div>
+    <p class="lt" id="lt">Reading manuscript…</p>
+    <p class="ls" id="ls">Extracting and analysing your document content.</p>
+    <div class="fbg" id="fbg"></div>
+    <div class="prog-wrap"><div class="prog-fill" id="pbf"></div></div>
+  </div>
+
+  <!-- ─── ERROR VIEW ─── -->
+  <div id="ve">
+    <div class="ei">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#922230" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10"/>
+        <line x1="12" y1="8" x2="12" y2="12"/>
+        <line x1="12" y1="16" x2="12.01" y2="16"/>
+      </svg>
+    </div>
+    <h2 class="et">Could Not Read Document</h2>
+    <p class="em" id="em">Please ensure your file is a valid .docx, .doc, or .rtf manuscript.</p>
+    <button class="btn-d" onclick="reset()">Try Again</button>
+  </div>
+
+  <!-- ─── REPORT VIEW ─── -->
+  <div id="vr">
+
+    <!-- Score banner -->
+    <div class="sb fade">
+      <div class="srw">
+        <svg width="92" height="92" viewBox="0 0 92 92">
+          <circle cx="46" cy="46" r="38" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="7"/>
+          <circle id="sarc" cx="46" cy="46" r="38" fill="none" stroke="#52b07a" stroke-width="7"
+            stroke-linecap="round" transform="rotate(-90 46 46)" stroke-dasharray="0 238.76"/>
+        </svg>
+        <div class="sc2">
+          <div class="snum" id="snum">0</div>
+          <div class="sdenom">/100</div>
+        </div>
+      </div>
+      <div style="flex:1;min-width:180px;">
+        <div class="slbl">Compliance Report</div>
+        <div class="sfn" id="rfn"></div>
+        <p class="ssum" id="rsum"></p>
+        <div class="pw"><div class="pf" id="pf"></div></div>
+      </div>
+    </div>
+
+    <!-- Stats row -->
+    <div class="strow">
+      <div class="stcard" style="background:var(--pb);border-color:var(--pr);">
+        <div class="stnum" id="stp" style="color:var(--pt);">0</div>
+        <div class="stlbl" style="color:var(--pt);">Passed</div>
+      </div>
+      <div class="stcard" style="background:var(--fb);border-color:var(--fr);">
+        <div class="stnum" id="stf" style="color:var(--ft);">0</div>
+        <div class="stlbl" style="color:var(--ft);">Failed</div>
+      </div>
+      <div class="stcard" style="background:var(--wb);border-color:var(--wr);">
+        <div class="stnum" id="stw" style="color:var(--wt);">0</div>
+        <div class="stlbl" style="color:var(--wt);">Warnings</div>
+      </div>
+      <div class="stcard" style="background:#fff;border-color:rgba(13,43,30,.3);">
+        <div class="stnum" id="stwc" style="color:var(--g);">0</div>
+        <div class="stlbl" style="color:var(--g);">Words</div>
+      </div>
+    </div>
+
+    <!-- Filter bar -->
+    <div class="fbar">
+      <span class="flbl">Show:</span>
+      <button class="fbt on" id="fa"  onclick="setF('all')">All Checks (12)</button>
+      <button class="fbt"    id="ff"  onclick="setF('fail')">Issues</button>
+      <button class="fbt"    id="fw"  onclick="setF('warning')">Warnings</button>
+      <button class="fbt"    id="fp"  onclick="setF('pass')">Passed</button>
+      <button class="rbt" onclick="reset()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="1 4 1 10 7 10"/>
+          <path d="M3.51 15a9 9 0 102.13-9.36L1 10"/>
+        </svg>
+        New Upload
+      </button>
+    </div>
+
+    <!-- Cards list -->
+    <div id="cl"></div>
+
+    <!-- Footer note -->
+    <div class="fn">
+      <strong style="color:var(--g);">Note on formatting checks:</strong>
+      Font type, line spacing, page margins, and line numbering cannot be detected from extracted document text — these are marked <em>Verify Manually</em>.
+      Please open your Word document and confirm these settings before submitting at
+      <a href="https://eajsti.org/index.php/EAJSTI/about/submissions" target="_blank">eajsti.org → Submit Manuscript ↗</a>
+    </div>
+  </div>
+
+</main>
+
+<!-- ═══ PAGE FOOTER ═══ -->
+<footer class="pfoot">
+  <div class="pfoot-in">
+    <span>EAJSTI Manuscript Compliance Checker &nbsp;·&nbsp; Kampala International University &nbsp;·&nbsp; Nothing is stored on EAJSTI servers</span>
+    <a href="https://eajsti.org" target="_blank">eajsti.org</a>
+  </div>
+</footer>
+
+<script>
+/* ══════════════════════════════════════════
+   CONSTANTS
+══════════════════════════════════════════ */
+const CIRC = 2 * Math.PI * 38;
+
+const SM = {
+  pass:          { bg:'#e6f5ec', tx:'#1a5c38', br:'#52b07a', ic:'✓', lb:'PASS' },
+  fail:          { bg:'#fdecea', tx:'#922230', br:'#d96060', ic:'✗', lb:'FAIL' },
+  warning:       { bg:'#fef8e7', tx:'#7a5800', br:'#e8b94a', ic:'!', lb:'WARNING' },
+  cannot_verify: { bg:'#edf2f8', tx:'#3d5473', br:'#7a9bbf', ic:'~', lb:'VERIFY' }
+};
+
+const KEYS = [
+  'file_format','word_count','font','margins','page_numbers',
+  'author_anonymity','structure','keywords','tables','figures','references','abstract'
+];
+
+const REQS = [
+  ['File Format',          '.doc or .rtf (Microsoft Word / Rich Text)'],
+  ['Word Count',           '4,000–8,000 words (excl. tables, figures, refs)'],
+  ['Font & Spacing',       'Times New Roman 12pt, double-spaced throughout'],
+  ['Margins',              '3 cm on right and left sides'],
+  ['Page Numbering',       'Bottom centre + continuous line numbering'],
+  ['Author Anonymity',     'No names or affiliations in initial submission'],
+  ['Manuscript Structure', 'All 8 required sections must be present'],
+  ['Keywords',             '5–7 keywords listed (incl. scientific names)'],
+  ['Tables',               'Max 7, numbered consecutively, placed at end'],
+  ['Figures',              'Max 5, APA format, placed at end of paper'],
+  ['APA References',       'Latest APA; published or in-press works only'],
+  ['Abstract',             'Structured abstract must be present']
+];
+
+const REQUIRED_SECTIONS = [
+  { key:'introduction',          label:'Introduction',          patterns:[/\bintroduction\b/i] },
+  { key:'materials_and_methods', label:'Materials and Methods', patterns:[/\bmaterials?\s+and\s+methods?\b/i, /\bmethodology\b/i, /\bmethods?\b/i] },
+  { key:'results',               label:'Results',               patterns:[/\bresults?\b/i] },
+  { key:'discussion',            label:'Discussion',            patterns:[/\bdiscussion\b/i] },
+  { key:'conclusion',            label:'Conclusion',            patterns:[/\bconclusion(s)?\b/i] },
+  { key:'recommendation',        label:'Recommendation',        patterns:[/\brecommendation(s)?\b/i] },
+  { key:'acknowledgement',       label:'Acknowledgement',       patterns:[/\backnowledgements?\b/i, /\backnowledgments?\b/i] },
+  { key:'references',            label:'References',            patterns:[/\breferences\b/i, /\bbibliography\b/i] }
+];
+
+/* ══════════════════════════════════════════
+   STATE
+══════════════════════════════════════════ */
+let report = null, filt = 'all', exp = {};
+
+/* ══════════════════════════════════════════
+   BUILD REQUIREMENTS GRID
+══════════════════════════════════════════ */
+(function () {
+  const g = document.getElementById('rg');
+  REQS.forEach(([t, d], i) => {
+    const div = document.createElement('div');
+    div.className = 'req-it';
+    div.innerHTML = `<div class="req-n">${i + 1}</div><div><div class="req-la">${t}</div><div class="req-de">${d}</div></div>`;
+    g.appendChild(div);
+  });
+})();
+
+/* ══════════════════════════════════════════
+   VIEW SWITCHER  — controls which panel shows
+══════════════════════════════════════════ */
+function sv(id) {
+  ['vi', 'vl', 've', 'vr'].forEach(v => {
+    const el = document.getElementById(v);
+    if (el) el.style.display = 'none';
+  });
+  const target = document.getElementById(id);
+  if (target) target.style.display = 'block';
+}
+
+function reset() {
+  report = null;
+  filt = 'all';
+  exp = {};
+  const fi = document.getElementById('fi');
+  if (fi) fi.value = '';
+  sv('vi');
+}
+
+function showErr(m) {
+  document.getElementById('em').textContent = m;
+  sv('ve');
+}
+
+function setProgress(p) {
+  document.getElementById('pbf').style.width = p + '%';
+}
+
+/* ══════════════════════════════════════════
+   FILTER BUTTONS
+══════════════════════════════════════════ */
+function setF(f) {
+  filt = f;
+  ['all', 'fail', 'warning', 'pass'].forEach(k => {
+    document.getElementById('f' + k[0]).classList.toggle('on', k === f);
+  });
+  renderCards();
+}
+
+/* ══════════════════════════════════════════
+   RENDER CHECK CARDS
+══════════════════════════════════════════ */
+function renderCards() {
+  if (!report) return;
+  const cl = document.getElementById('cl');
+  cl.innerHTML = '';
+
+  const filtered = KEYS.filter(k => {
+    const s = (report[k] || {}).status || 'warning';
+    if (filt === 'fail')    return s === 'fail';
+    if (filt === 'pass')    return s === 'pass';
+    if (filt === 'warning') return s === 'warning' || s === 'cannot_verify';
+    return true;
+  });
+
+  if (!filtered.length) {
+    cl.innerHTML = '<div class="emp">No items match this filter.</div>';
+    return;
+  }
+
+  filtered.forEach(key => {
+    const c = report[key] || { status: 'warning', title: key, finding: '—', action: '', extra: '' };
+    const s = SM[c.status] || SM.warning;
+    const isOpen = !!exp[key];
+    const card = document.createElement('div');
+    card.className = 'cc';
+    card.style.borderLeft = `4px solid ${s.br}`;
+    const extraHTML = c.extra ? `<div class="sec-pills">${c.extra}</div>` : '';
+    card.innerHTML = `
+      <div class="ch" onclick="tog('${key}')">
+        <div class="sdot" style="background:${s.bg};border-color:${s.br};color:${s.tx};">${s.ic}</div>
+        <div class="cm">
+          <div class="ctr">
+            <span class="ctit">${esc(c.title)}</span>
+            <span class="cbg" style="background:${s.bg};color:${s.tx};border-color:${s.br};">${s.lb}</span>
+          </div>
+          <div class="cfi">${esc(c.finding)}</div>
+        </div>
+        <div class="car${isOpen ? ' op' : ''}" id="a-${key}">▾</div>
+      </div>
+      <div class="cbd${isOpen ? ' op' : ''}" id="b-${key}" style="background:${s.bg}44;">
+        <div class="dll" style="color:${s.tx};">Finding</div>
+        <p class="dtx">${esc(c.finding)}</p>
+        ${extraHTML}
+        ${c.action && c.status !== 'pass' ? `
+          <div class="abx" style="border-color:${s.br};">
+            <span class="abl" style="color:${s.tx};">Action Required</span>
+            <p class="atx" style="color:${s.tx};">${esc(c.action)}</p>
+          </div>` : ''}
+        ${c.status === 'pass' ? '<p class="pn">✓ Requirement fully satisfied. No action needed.</p>' : ''}
+      </div>`;
+    cl.appendChild(card);
+  });
+}
+
+function tog(key) {
+  exp[key] = !exp[key];
+  document.getElementById('b-' + key)?.classList.toggle('op', exp[key]);
+  document.getElementById('a-' + key)?.classList.toggle('op', exp[key]);
+}
+
+function esc(s) {
+  return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+/* ══════════════════════════════════════════
+   WORD COUNT HELPERS
+══════════════════════════════════════════ */
+function countBodyWords(text) {
+  // Strip reference section to get body-only count
+  const refMatch = text.match(/\n\s*(references|bibliography)\s*\n/i);
+  const body = refMatch ? text.substring(0, text.indexOf(refMatch[0])) : text;
+  return body.trim().split(/\s+/).filter(Boolean).length;
+}
+
+function countAllWords(text) {
+  return text.trim().split(/\s+/).filter(Boolean).length;
+}
+
+/* ══════════════════════════════════════════
+   ANALYSIS ENGINE  — rule-based, no API
+══════════════════════════════════════════ */
+function analyse(text, filename) {
+  const ext       = '.' + filename.split('.').pop().toLowerCase();
+  const validExts = ['.docx', '.doc', '.rtf'];
+  const lines     = text.split('\n');
+  const lower     = text.toLowerCase();
+  const results   = {};
+
+  /* 1 — FILE FORMAT */
+  if (validExts.includes(ext)) {
+    results.file_format = {
+      title: 'File Format', status: 'pass',
+      finding: `File extension "${ext}" is an accepted EAJSTI format.`,
+      action: ''
+    };
+  } else {
+    results.file_format = {
+      title: 'File Format', status: 'fail',
+      finding: `File extension "${ext}" is not accepted. EAJSTI requires .doc or .rtf.`,
+      action: 'Save your manuscript from Word as .doc (Word 97–2003 format) or .rtf (Rich Text Format) before submitting.'
+    };
+  }
+
+  /* 2 — WORD COUNT */
+  const bodyWC = countBodyWords(text);
+  if (bodyWC >= 4000 && bodyWC <= 8000) {
+    results.word_count = {
+      title: 'Word Count', status: 'pass',
+      finding: `Estimated body word count: ${bodyWC.toLocaleString()} words — within the required 4,000–8,000 range.`,
+      action: ''
+    };
+  } else if (bodyWC < 4000) {
+    results.word_count = {
+      title: 'Word Count', status: 'fail',
+      finding: `Estimated body word count: ${bodyWC.toLocaleString()} words — below the 4,000-word minimum.`,
+      action: `Expand the manuscript by at least ${(4000 - bodyWC).toLocaleString()} words. Develop the Introduction, Results, and Discussion sections further.`
+    };
+  } else {
+    results.word_count = {
+      title: 'Word Count', status: 'fail',
+      finding: `Estimated body word count: ${bodyWC.toLocaleString()} words — above the 8,000-word maximum.`,
+      action: `Reduce the manuscript by at least ${(bodyWC - 8000).toLocaleString()} words. Consider moving supplementary data to an appendix and tightening the Discussion.`
+    };
+  }
+
+  /* 3 — FONT & SPACING */
+  results.font = {
+    title: 'Font & Spacing', status: 'cannot_verify',
+    finding: 'Font type, size, and line spacing cannot be detected from extracted document text.',
+    action: 'In Word: Select all (Ctrl+A) → Set font to Times New Roman 12pt → Set paragraph spacing to Double (Home > Line & Paragraph Spacing > 2.0).'
+  };
+
+  /* 4 — MARGINS */
+  results.margins = {
+    title: 'Margins', status: 'cannot_verify',
+    finding: 'Page margin settings cannot be detected from extracted document text.',
+    action: 'In Word: Layout tab → Margins → Custom Margins → Set Left and Right to 3 cm each → Click OK.'
+  };
+
+  /* 5 — PAGE NUMBERING */
+  results.page_numbers = {
+    title: 'Page Numbering', status: 'cannot_verify',
+    finding: 'Page number placement and continuous line numbering cannot be verified from plain text.',
+    action: 'Page numbers: Insert → Page Number → Bottom of Page → Plain Number 2. Line numbers: Layout → Line Numbers → Continuous.'
+  };
+
+  /* 6 — AUTHOR ANONYMITY */
+  const emailPat   = /\b[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}\b/;
+  // Only flag affiliation when a proper noun precedes or "of [Capital]" follows — avoids "centre on", "school of thought"
+  const affilPat   = /[A-Z][a-z]+\s+(University|College|Institute|Department|Faculty|School|Centre|Center|Laboratory)\b|\b(University|College|Institute|Department|Faculty|School|Centre|Center|Laboratory)\s+of\s+[A-Z]/;
+  const orcidPat   = /orcid|0000-\d{4}-\d{4}-\d{4}/i;
+  const authSecPat = /\bauthor(s)?'?\s*(contribution|information|detail|note|biography)\b/i;
+  const firstChunk = text.split(/\s+/).slice(0, 600).join(' ');
+  const hasEmail   = emailPat.test(text);
+  const hasAffil   = affilPat.test(firstChunk);
+  const hasOrcid   = orcidPat.test(text);
+  const hasAuthSec = authSecPat.test(text);
+
+  if (!hasEmail && !hasAffil && !hasOrcid && !hasAuthSec) {
+    results.author_anonymity = {
+      title: 'Author Anonymity', status: 'pass',
+      finding: 'No author names, email addresses, institutional affiliations, or ORCID identifiers detected. The submission appears appropriately anonymised.',
+      action: ''
+    };
+  } else {
+    const issues = [];
+    if (hasEmail)   issues.push('email address detected');
+    if (hasAffil)   issues.push('institutional affiliation detected in opening section');
+    if (hasOrcid)   issues.push('ORCID identifier detected');
+    if (hasAuthSec) issues.push('author information section detected');
+    results.author_anonymity = {
+      title: 'Author Anonymity', status: (hasEmail || hasOrcid) ? 'fail' : 'warning',
+      finding: `Potential author-identifying information found: ${issues.join('; ')}.`,
+      action: 'Remove all author names, email addresses, institutional affiliations, funding acknowledgements, and ORCID identifiers from the initial submission. These are added only after acceptance.'
+    };
+  }
+
+  /* 7 — MANUSCRIPT STRUCTURE */
+  const secResults = REQUIRED_SECTIONS.map(sec => {
+    const found = lines.some(line => {
+      const t = line.trim();
+      if (t.length > 80) return false;
+      return sec.patterns.some(p => p.test(t));
+    }) || sec.patterns.some(p => {
+      const m = text.match(p);
+      return m && m[0] && m[0].length < 50;
+    });
+    return { ...sec, found };
+  });
+
+  const present  = secResults.filter(s => s.found);
+  const missing  = secResults.filter(s => !s.found);
+  const pillsHTML = secResults.map(s =>
+    `<span class="spill ${s.found ? 'spill-y' : 'spill-n'}">${s.found ? '✓' : '✗'} ${s.label}</span>`
+  ).join('');
+
+  if (missing.length === 0) {
+    results.structure = {
+      title: 'Manuscript Structure', status: 'pass',
+      finding: 'All 8 required sections detected in the manuscript.',
+      action: '', extra: pillsHTML
+    };
+  } else if (missing.length <= 2) {
+    results.structure = {
+      title: 'Manuscript Structure', status: 'warning',
+      finding: `${present.length} of 8 required sections found. Missing: ${missing.map(s => s.label).join(', ')}.`,
+      action: `Add the missing section(s): ${missing.map(s => s.label).join(' and ')}. Each section must have a clear standalone heading on its own line.`,
+      extra: pillsHTML
+    };
+  } else {
+    results.structure = {
+      title: 'Manuscript Structure', status: 'fail',
+      finding: `Only ${present.length} of 8 required sections found. Missing: ${missing.map(s => s.label).join(', ')}.`,
+      action: 'Add all missing sections. Required order: Introduction → Materials and Methods → Results → Discussion → Conclusion → Recommendation → Acknowledgement → References.',
+      extra: pillsHTML
+    };
+  }
+
+  /* 8 — KEYWORDS */
+  const kwPatterns = [
+    /keywords?\s*[:–—]\s*([^\n]{5,200})/i,
+    /keywords?\s*\n\s*([^\n]{5,200})/i,
+    /key\s+words?\s*[:–—]\s*([^\n]{5,200})/i,
+    /index\s+terms?\s*[:–—]\s*([^\n]{5,200})/i,
+  ];
+  let kwLine = null;
+  for (const p of kwPatterns) { const m = text.match(p); if (m) { kwLine = m[1]; break; } }
+
+  if (!kwLine) {
+    results.keywords = {
+      title: 'Keywords', status: 'fail',
+      finding: 'No keywords section detected. A clearly labelled "Keywords:" line was not found.',
+      action: 'Add a "Keywords:" line immediately after the Abstract. List 5–7 keywords separated by semicolons, e.g.: Keywords: remote work; digital equity; gendered labour; Uganda; JD-R model.'
+    };
+  } else {
+    const kws = kwLine.split(/[;,|\/•·]+/).map(k => k.trim()).filter(k => k.length > 1);
+    const n = kws.length;
+    if (n >= 5 && n <= 7) {
+      results.keywords = {
+        title: 'Keywords', status: 'pass',
+        finding: `${n} keywords found (within the required 5–7): ${kws.slice(0, 7).join('; ')}.`,
+        action: ''
+      };
+    } else if (n < 5) {
+      results.keywords = {
+        title: 'Keywords', status: 'fail',
+        finding: `Only ${n} keyword(s) found: "${kws.join('; ')}". EAJSTI requires 5–7 keywords.`,
+        action: `Add ${5 - n} more keyword(s). Include scientific names of major organisms studied and key methodological terms.`
+      };
+    } else {
+      results.keywords = {
+        title: 'Keywords', status: 'warning',
+        finding: `${n} keywords found — more than the maximum of 7: "${kws.slice(0, 10).join('; ')}".`,
+        action: 'Reduce to a maximum of 7 keywords by removing the least specific terms.'
+      };
+    }
+  }
+
+  /* 9 — TABLES */
+  const tableRefs = [...new Set((text.match(/\bTable\s+(\d+|[IVX]+)\b/gi) || []).map(m => m.toLowerCase()))];
+  const tN = tableRefs.length;
+  if (tN === 0) {
+    results.tables = {
+      title: 'Tables', status: 'warning',
+      finding: 'No tables detected in the manuscript.',
+      action: 'If your study includes tabular data, number tables consecutively (Table 1, Table 2, …) with self-explanatory titles and place them at the end of the paper after References.'
+    };
+  } else if (tN <= 7) {
+    results.tables = {
+      title: 'Tables', status: 'pass',
+      finding: `${tN} table${tN > 1 ? 's' : ''} detected (${tableRefs.join(', ')}) — within the maximum of 7.`,
+      action: ''
+    };
+  } else {
+    results.tables = {
+      title: 'Tables', status: 'fail',
+      finding: `${tN} tables detected — exceeds the EAJSTI maximum of 7.`,
+      action: 'Reduce to a maximum of 7 tables. Combine related tables or move supplementary data to an appendix.'
+    };
+  }
+
+  /* 10 — FIGURES */
+  const figRefs = [...new Set((text.match(/\b(Figure|Fig\.?)\s+(\d+|[IVX]+)\b/gi) || []).map(m => m.toLowerCase()))];
+  const fgN = figRefs.length;
+  if (fgN === 0) {
+    results.figures = {
+      title: 'Figures', status: 'warning',
+      finding: 'No figures detected in the manuscript.',
+      action: 'If your study uses figures, number them (Figure 1, Figure 2, …) and place them at the end of the paper with descriptive APA-style captions. Maximum 5 figures allowed.'
+    };
+  } else if (fgN <= 5) {
+    results.figures = {
+      title: 'Figures', status: 'pass',
+      finding: `${fgN} figure${fgN > 1 ? 's' : ''} detected (${figRefs.join(', ')}) — within the maximum of 5.`,
+      action: ''
+    };
+  } else {
+    results.figures = {
+      title: 'Figures', status: 'fail',
+      finding: `${fgN} figures detected — exceeds the EAJSTI maximum of 5.`,
+      action: 'Reduce to a maximum of 5 figures. Combine related panels into a single multi-panel figure where appropriate.'
+    };
+  }
+
+  /* 11 — REFERENCES (APA) */
+  const refIdx = text.search(/\n\s*(references|bibliography)\s*\n/i);
+  if (refIdx < 0) {
+    results.references = {
+      title: 'References (APA)', status: 'fail',
+      finding: 'No References section detected. A standalone "References" heading is required.',
+      action: 'Add a "References" heading at the end. List all cited works in APA format: Author, A. A. (Year). Title. Journal, vol(issue), pages. https://doi.org/…'
+    };
+  } else {
+    const refBlock  = text.substring(refIdx, refIdx + 3000);
+    const apaCount  = (refBlock.match(/\(\d{4}\)/g) || []).length;
+    const nonAPA    = /^\[\d+\]|^\d+\.\s+[A-Z]/m.test(refBlock);
+    const hasDOI    = /https?:\/\/doi\.org\//i.test(refBlock);
+    if (nonAPA) {
+      results.references = {
+        title: 'References (APA)', status: 'fail',
+        finding: 'References appear to use a numbered/bracket format (e.g. [1] or 1.) which is not APA style. EAJSTI requires latest APA format.',
+        action: 'Reformat all references in APA style using Zotero, Mendeley, or an online APA generator. Format: Author, A. A. (Year). Title. Journal, vol(issue), pages. https://doi.org/…'
+      };
+    } else if (apaCount >= 3) {
+      results.references = {
+        title: 'References (APA)', status: hasDOI ? 'pass' : 'warning',
+        finding: `References section found with ${apaCount} APA-style year citations. ${hasDOI ? 'DOI links detected — good practice.' : 'No DOI links detected — consider adding them.'}`,
+        action: hasDOI ? '' : 'Add DOI links (https://doi.org/…) to references. Use https://doi.crossref.org to look up DOIs.'
+      };
+    } else {
+      results.references = {
+        title: 'References (APA)', status: 'warning',
+        finding: 'References section found but few APA-style year citations detected — full compliance cannot be confirmed.',
+        action: 'Ensure all references follow APA format: Author, A. A., & Author, B. B. (Year). Article title. Journal Name, vol(issue), page–page. https://doi.org/…'
+      };
+    }
+  }
+
+  /* 12 — ABSTRACT */
+  const hasAbstract = /\babstract\b/i.test(text.substring(0, 2000));
+  if (!hasAbstract) {
+    results.abstract = {
+      title: 'Abstract', status: 'fail',
+      finding: 'No abstract detected. An "Abstract" heading was not found in the opening section.',
+      action: 'Add a labelled Abstract section before the Introduction covering: background, objectives, methods, results, and conclusions.'
+    };
+  } else {
+    const abStart = lower.indexOf('abstract');
+    const abEnd   = lower.search(/\b(keywords?|introduction)\b/, abStart + 10);
+    const abText  = abEnd > -1 ? text.substring(abStart + 8, abEnd) : text.substring(abStart + 8, abStart + 1500);
+    const abWC    = abText.trim().split(/\s+/).filter(Boolean).length;
+    if (abWC < 100) {
+      results.abstract = {
+        title: 'Abstract', status: 'warning',
+        finding: `Abstract detected but appears very short (~${abWC} words). EAJSTI expects a comprehensive structured abstract.`,
+        action: 'Expand the abstract to cover: (1) Background/context, (2) Objectives, (3) Methods, (4) Key Results, (5) Conclusions and Recommendations.'
+      };
+    } else {
+      results.abstract = {
+        title: 'Abstract', status: 'pass',
+        finding: `Abstract detected (~${abWC} estimated words) — substantive and well-positioned at the start of the manuscript.`,
+        action: ''
+      };
+    }
+  }
+
+  /* OVERALL SCORE */
+  const scoreMap = { pass: 100, warning: 50, cannot_verify: 70, fail: 0 };
+  const total    = KEYS.reduce((sum, k) => sum + (scoreMap[(results[k] || {}).status] || 0), 0);
+  const score    = Math.round(total / KEYS.length);
+
+  const pN = KEYS.filter(k => (results[k] || {}).status === 'pass').length;
+  const fN = KEYS.filter(k => (results[k] || {}).status === 'fail').length;
+  const wN = KEYS.filter(k => ['warning', 'cannot_verify'].includes((results[k] || {}).status)).length;
+
+  let summary;
+  if (fN === 0 && wN <= 4) {
+    summary = `The manuscript scores ${score}/100 and appears largely compliant. ${pN} of the verifiable checks passed. Review items marked "Verify Manually" in your Word document before submitting.`;
+  } else if (fN <= 2) {
+    summary = `The manuscript scores ${score}/100. ${fN} requirement(s) failed and ${wN} need attention. Address the failed items below before submission to avoid desk rejection.`;
+  } else {
+    summary = `The manuscript scores ${score}/100 and has significant formatting gaps — ${fN} requirements failed. Work through each failed item carefully before submitting to EAJSTI.`;
+  }
+
+  return { score, summary, pN, fN, wN, checks: results };
+}
+
+/* ══════════════════════════════════════════
+   PROCESS UPLOADED FILE
+══════════════════════════════════════════ */
+async function processFile(file) {
+  document.getElementById('lt').textContent = 'Reading manuscript…';
+  document.getElementById('ls').textContent = 'Extracting text from your document.';
+  document.getElementById('fbg').innerHTML  =
+    `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+      stroke-linecap="round" stroke-linejoin="round">
+      <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/>
+      <polyline points="14 2 14 8 20 8"/>
+    </svg> ${esc(file.name)}`;
+  setProgress(10);
+  sv('vl');
+
+  /* ── Extract text ── */
+  let text = '';
+  try {
+    const ab = await file.arrayBuffer();
+    setProgress(35);
+    if (typeof mammoth !== 'undefined' && mammoth.extractRawText) {
+      const r = await mammoth.extractRawText({ arrayBuffer: ab });
+      text = r.value || '';
+    } else {
+      text = new TextDecoder('utf-8', { fatal: false }).decode(new Uint8Array(ab));
+    }
+  } catch (e1) {
+    try { text = await file.text(); }
+    catch (e2) { showErr('Could not read this file. Please ensure it is a valid .docx, .doc, or .rtf document. (' + e1.message + ')'); return; }
+  }
+
+  setProgress(55);
+
+  if (!text || text.trim().length < 50) {
+    showErr('The document appears empty or could not be parsed. For best results please use .docx format.');
+    return;
+  }
+
+  document.getElementById('lt').textContent = 'Checking compliance…';
+  document.getElementById('ls').textContent = 'Running 12-point EAJSTI format analysis.';
+  await new Promise(r => setTimeout(r, 300));
+  setProgress(80);
+
+  const result = analyse(text, file.name);
+  setProgress(100);
+  await new Promise(r => setTimeout(r, 200));
+
+  /* ── Populate UI ── */
+  report = result.checks;
+  const { score, summary, pN, fN, wN } = result;
+  const totalWC = countAllWords(text);
+  const scCol   = score >= 75 ? '#52b07a' : score >= 50 ? '#e8b94a' : '#d96060';
+
+  document.getElementById('snum').textContent = score;
+  const arc = document.getElementById('sarc');
+  arc.style.stroke = scCol;
+  arc.setAttribute('stroke-dasharray', `${(CIRC * score / 100).toFixed(2)} ${CIRC.toFixed(2)}`);
+  document.getElementById('pf').style.cssText   = `width:${score}%;background:${scCol};`;
+  document.getElementById('rfn').textContent    = file.name;
+  document.getElementById('rsum').textContent   = summary;
+  document.getElementById('stp').textContent    = pN;
+  document.getElementById('stf').textContent    = fN;
+  document.getElementById('stw').textContent    = wN;
+  document.getElementById('stwc').textContent   = totalWC.toLocaleString();
+  document.getElementById('ff').textContent     = `Issues (${fN})`;
+  document.getElementById('fw').textContent     = `Warnings (${wN})`;
+  document.getElementById('fp').textContent     = `Passed (${pN})`;
+
+  filt = 'all'; exp = {};
+  setF('all');
+  sv('vr');
+}
+
+/* ══════════════════════════════════════════
+   EVENT BINDINGS
+══════════════════════════════════════════ */
+document.getElementById('fi').addEventListener('change', e => {
+  if (e.target.files[0]) processFile(e.target.files[0]);
+});
+
+const dz = document.getElementById('dz');
+dz.addEventListener('dragover',  e  => { e.preventDefault(); dz.classList.add('drag'); });
+dz.addEventListener('dragleave', () => dz.classList.remove('drag'));
+dz.addEventListener('drop', e => {
+  e.preventDefault();
+  dz.classList.remove('drag');
+  const f = e.dataTransfer.files[0];
+  if (f) processFile(f);
+});
+dz.addEventListener('click',   () => document.getElementById('fi').click());
+dz.addEventListener('keydown', e  => { if (e.key === 'Enter' || e.key === ' ') document.getElementById('fi').click(); });
+</script>
+</body>
+</html>
